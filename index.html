@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ib</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;800&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        
+        :root {
+            --imperial-red: rgba(189, 30, 50, 0.85);
+            --imperial-red-solid: #bd1e32;
+            --luxury-gold: rgba(212, 175, 55, 0.9);
+            --luxury-gold-solid: #d4af37;
+            --glass-bg: rgba(255, 245, 235, 0.18);
+            --glass-border: rgba(255, 215, 150, 0.4);
+            --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 215, 150, 0.2) inset;
+            --text-light: #fff9eb;
+            --text-dark: #2c1a1b;
+            --font-serif: 'Dancing Script', cursive;
+            --font-sans: 'Montserrat', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: #120607;
+            background-image: radial-gradient(circle at 10% 20%, #4a1e24 0%, #1a0c0e 90%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-light);
+            line-height: 1.6;
+            position: relative;
+        }
+
+        
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        
+        .parallax-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            will-change: transform;
+        }
+
+        .layer1 { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path fill="%23ffb7c5" opacity="0.3" d="M40 80q10-20 30-20t30 20 30-20 30 20 20-15" transform="rotate(15)"/><circle fill="%23ffd966" opacity="0.2" cx="150" cy="50" r="8"/><circle fill="%23ffd966" opacity="0.2" cx="30" cy="170" r="12"/><path fill="%23ffa5b0" opacity="0.25" d="M80 160q10-15 25-15t25 15 20-10 20 15"/></svg>'); background-size: 400px 400px; opacity: 0.4; }
+        .layer2 { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><path fill="%23f9e076" opacity="0.2" d="M60 120q15-25 45-25t45 25 40-25 40 25 30-20" transform="rotate(-5)"/><circle fill="%23ffaaaa" opacity="0.15" cx="220" cy="80" r="14"/></svg>'); background-size: 500px 500px; opacity: 0.3; }
+        .layer3 { background: radial-gradient(circle at 10% 30%, rgba(255,200,150,0.08) 0%, transparent 35%); background-size: 600px 600px; opacity: 0.2; }
+
+        
+        .fullscreen-interactive {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1.5rem;
+            backdrop-filter: blur(2px);
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 48px;
+            border: 2px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 3rem 2.5rem;
+            max-width: 900px;
+            width: 100%;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+            animation: floatIn 1.2s ease;
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(40px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        
+        h1, h2, h3 {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .gold-text {
+            color: var(--luxury-gold-solid);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6), 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .red-text {
+            color: #ffd6d6;
+            text-shadow: 0 0 10px var(--imperial-red-solid);
+        }
+
+        .main-title {
+            font-size: 4.5rem;
+            margin-bottom: 0.25rem;
+            line-height: 1.1;
+            font-weight: 800;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 600px) {
+            .main-title { font-size: 2.9rem; }
+            .glass-panel { padding: 2rem 1.5rem; }
+        }
+
+        .subhead {
+            font-size: 1.4rem;
+            font-weight: 500;
+            letter-spacing: 5px;
+            color: #ffeac2;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(212,175,55,0.6);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        
+        .flip-container {
+            perspective: 1800px;
+            margin: 3rem auto 2rem;
+            width: 280px;
+            height: 320px;
+            cursor: pointer;
+        }
+
+        .flipper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            border-radius: 28px;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.8rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4);
+            border: 2px solid var(--luxury-gold);
+        }
+
+        .front {
+            background: linear-gradient(145deg, #a12934, #7e1e26);
+            transform: rotateY(0deg);
+        }
+
+        .back {
+            background: linear-gradient(145deg, #fff3e0, #ffead4);
+            color: var(--text-dark);
+            transform: rotateY(180deg);
+            border: 3px solid var(--luxury-gold-solid);
+        }
+
+        .flip-container.active .flipper {
+            transform: rotateY(180deg);
+        }
+
+        .lixi-icon {
+            font-size: 4.8rem;
+            color: var(--luxury-gold);
+            text-shadow: 0 6px 0 #5e2a2a;
+            margin-bottom: 20px;
+        }
+
+        
+        .wish-card {
+            background: rgba(20, 8, 10, 0.55);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid #e4b138;
+            border-radius: 48px;
+            padding: 2rem 2.2rem;
+            margin: 2rem 0 1.2rem;
+            box-shadow: inset 0 0 25px rgba(255, 215, 0, 0.2);
+        }
+
+        .typewriter {
+            font-size: 1.5rem;
+            font-weight: 500;
+            min-height: 130px;
+            font-family: var(--font-sans);
+            color: #fff2d4;
+            line-height: 1.7;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 6px;
+            height: 1.8rem;
+            background-color: var(--luxury-gold-solid);
+            margin-left: 6px;
+            vertical-align: middle;
+            animation: pulseGold 0.8s infinite;
+            box-shadow: 0 0 10px gold;
+        }
+
+        @keyframes pulseGold {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn {
+            background: rgba(212, 175, 55, 0.2);
+            border: 2px solid var(--luxury-gold);
+            backdrop-filter: blur(10px);
+            padding: 16px 36px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            transition: 0.25s;
+            box-shadow: 0 8px 0 #6f3a3a, 0 10px 30px black;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid #ffd98c;
+        }
+
+        .btn:hover {
+            background: var(--luxury-gold);
+            color: #2c1a1b;
+            box-shadow: 0 12px 0 #533232;
+            transform: translateY(-4px);
+        }
+
+        .btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #533232;
+        }
+
+        .audio-toggle {
+            position: fixed;
+            top: 25px;
+            right: 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--luxury-gold);
+            border-radius: 60px;
+            padding: 14px 24px;
+            color: white;
+            font-weight: 600;
+            z-index: 200;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .audio-toggle:hover {
+            background: var(--imperial-red);
+            border-color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            margin-top: 35px;
+            color: rgba(255, 245, 200, 0.7);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    
+    <canvas id="particleCanvas"></canvas>
+
+    
+    <div class="parallax-layer layer1" id="layer1"></div>
+    <div class="parallax-layer layer2" id="layer2"></div>
+    <div class="parallax-layer layer3" id="layer3"></div>
+
+    
+    <audio id="tetMusic" loop preload="auto" style="display: none;">
+        <source src="https://www.dropbox.com/scl/fi/6k8l2m3n4b5v6c7x8z9a0/tet-medley.mp3?rlkey=abc123def456&dl=1" type="audio/mpeg">
+        
+    </audio>
+
+    
+    <div class="fullscreen-interactive">
+        <div class="glass-panel">
+            <h1 class="main-title gold-text">春</h1>
+            <h1 class="main-title" style="color:#ffdede;">TẾT 2026</h1>
+            <div class="subhead">ANH EM LÌ XÌ NHAU CÁI NHỞ</div>
+
+            
+            <div class="flip-container" id="flipContainer">
+                <div class="flipper">
+                    <div class="front">
+                        <span class="lixi-icon">🧧</span>
+                        <h2 style="color: var(--luxury-gold); font-family: var(--font-serif);">Mở lì xì</h2>
+                        <p style="color: #fff0ce;">ấn vào bao</p>
+                    </div>
+                    <div class="back">
+                        <span style="font-size: 3rem;">💌</span>
+                        <h3 style="color: #9e2a2a; margin-top: 0.5rem;">Thư anh em</h3>
+                        <p style="font-size: 0.95rem; text-align: center; color: #3b2222;">Mọi điều như ý , Phát tài phát lộc</p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="wish-card">
+                <div id="typewriterDisplay" class="typewriter">
+                    <span id="dynamicWish"></span><span class="cursor"></span>
+                </div>
+            </div>
+
+            
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn" id="newWishBtn">
+                    <i class="fas fa-star"></i> Câu chúc chất
+                </button>
+                <button class="btn" id="openLetterBtn" style="background: rgba(189,30,50,0.55);">
+                    <i class="fas fa-envelope-open-text"></i> Mở thư
+                </button>
+            </div>
+            <div class="footer">
+                ✦ anh em mình · tết này đỉnh lắm ✦
+            </div>
+        </div>
+    </div>
+
+    <!-- NÚT AUDIO FADE-IN -->
+    <div class="audio-toggle" id="audioControl">
+        <i class="fas fa-music" id="audioIcon"></i> Bắt đầu nhạc
+    </div>
+
+    <script>
+        (function(){
+            "use strict";
+
+            // ---------- SENIOR MODULE PATTERN – TẤT CẢ TÍNH NĂNG OOP / MODULE ----------
+            const TetDigitalApp = {
+                // Mảng câu chúc chất cho anh em (dynamic content)
+                wishArray: [
+                    "Năm mới tiền vô như nước, tình yêu như mơ, anh em vẫn chất! 🚀🧧",
+                    "Chúc mày làm đâu thắng đó, đầu tư đâu lời đó, gái gú đâu xinh đó! 💸✨",
+                    "Tết này anh em mình cứ đẹp zai mãi thôi 😎💵",
+                    "Lì xì đầy túi, sự nghiệp đầy hoa, tình yêu đầy cảm xúc. Anh em cố lên! 🍾💘",
+                    "Chúc mày: Năm mới việc học hành cứ đỗ thẳng nv1 công việc thuận lợi phát tài🏎️💥",
+                    "Tiền trong tài khoản cứ 9 số, tình duyên như phim Hàn Quốc. Tuột lết! 🔥",
+                    "Bao lì xì này không chỉ có tiền, mà còn có tình anh em đậm đà. Triệu hồi phú quý! 🧧💞"
+                ],
+
+                // DOM elements
+                canvas: null,
+                ctx: null,
+                flipBox: null,
+                typewriterSpan: null,
+                audio: null,
+                audioCtrl: null,
+                audioIcon: null,
+                isAudioStarted: false,
+                isFlipped: false,
+                typingTimer: null,
+                charIndex: 0,
+                currentWish: '',
+
+                // Particle system (glitter + pháo hoa tay)
+                particles: [],
+                
+                init() {
+                    // Bắt toàn bộ DOM
+                    this.canvas = document.getElementById('particleCanvas');
+                    this.ctx = this.canvas.getContext('2d');
+                    this.flipBox = document.getElementById('flipContainer');
+                    this.typewriterSpan = document.getElementById('dynamicWish');
+                    this.audio = document.getElementById('tetMusic');
+                    this.audioCtrl = document.getElementById('audioControl');
+                    this.audioIcon = document.getElementById('audioIcon');
+
+                    // Set canvas size full HD
+                    this.resizeCanvas();
+                    window.addEventListener('resize', () => this.resizeCanvas());
+
+                    // Khởi tạo particle
+                    this.initParticles(45);
+                    this.animateParticles();
+
+                    // Parallax effect (chuột di chuyển)
+                    this.initParallax();
+
+                    // Flip card: 3D lật bao lì xì + confetti
+                    this.flipBox.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.flipBox.classList.toggle('active');
+                        this.isFlipped = true;
+                        // Bắn confetti khi mở thư (lật thẻ)
+                        confetti({particleCount: 120, spread: 80, origin: { y: 0.6, x: 0.5 }, colors: ['#d4af37', '#bd1e32', '#ffffff']});
+                        confetti({particleCount: 70, spread: 45, origin: { y: 0.7, x: 0.3 }, colors: ['#ffd700', '#c04040']});
+                    });
+
+                    // Dynamic wish: gõ typewriter khi load hoặc bấm nút
+                    document.getElementById('newWishBtn').addEventListener('click', () => {
+                        this.pickRandomWishAndType();
+                    });
+
+                    // Nút "Mở thư" bắn confetti + flip + chúc
+                    document.getElementById('openLetterBtn').addEventListener('click', () => {
+                        if (!this.isFlipped) {
+                            this.flipBox.classList.add('active');
+                            this.isFlipped = true;
+                        }
+                        // Bắn pháo giấy rực rỡ
+                        confetti({particleCount: 200, spread: 100, origin: { y: 0.5 }, colors: ['#d4af37', '#bd1e32', '#fcee9f']});
+                        confetti({particleCount: 150, spread: 70, origin: { y: 0.6, x: 0.2 }, colors: ['#ffb347', '#ff6961']});
+                        // Chọn câu chúc ngẫu nhiên mới
+                        this.pickRandomWishAndType();
+                    });
+
+                    // AUDIO INTERACTION: fade-in sau khi click "Bắt đầu"
+                    this.audioCtrl.addEventListener('click', () => this.fadeInAudio());
+
+                    // Load wish đầu tiên
+                    this.pickRandomWishAndType();
+
+                    // Mouse move glitter tracking
+                    window.addEventListener('mousemove', (e) => this.addGlitterParticles(e));
+                    // Touch move cho mobile
+                    window.addEventListener('touchmove', (e) => {
+                        if (e.touches[0]) this.addGlitterParticles(e.touches[0]);
+                    });
+                },
+
+                // ---------- TYPEWRITER ENGINE ----------
+                typeWriterEffect(text) {
+                    if (this.typingTimer) clearInterval(this.typingTimer);
+                    this.typewriterSpan.innerHTML = '';
+                    this.charIndex = 0;
+                    this.currentWish = text;
+                    this.typingTimer = setInterval(() => {
+                        if (this.charIndex < this.currentWish.length) {
+                            this.typewriterSpan.innerHTML += this.currentWish.charAt(this.charIndex);
+                            this.charIndex++;
+                        } else {
+                            clearInterval(this.typingTimer);
+                            document.querySelector('.cursor').style.opacity = '0.6';
+                        }
+                    }, 45);
+                },
+
+                pickRandomWishAndType() {
+                    const randomIdx = Math.floor(Math.random() * this.wishArray.length);
+                    const wish = this.wishArray[randomIdx];
+                    this.typeWriterEffect(wish);
+                },
+
+                // ---------- AUDIO FADE-IN ----------
+                fadeInAudio() {
+                    if (this.isAudioStarted) return;
+                    this.isAudioStarted = true;
+                    this.audio.volume = 0;
+                    this.audio.play().catch(e => console.log('Audio play fail, nhưng không sao'));
+                    this.audioCtrl.innerHTML = '<i class="fas fa-volume-up"></i> Nhạc Tết';
+                    let vol = 0;
+                    const fade = setInterval(() => {
+                        if (vol < 0.98) {
+                            vol += 0.07;
+                            this.audio.volume = Math.min(vol, 0.45); // vừa phải
+                        } else {
+                            clearInterval(fade);
+                        }
+                    }, 100);
+                },
+
+                // ---------- RESIZE CANVAS ----------
+                resizeCanvas() {
+                    this.canvas.width = window.innerWidth;
+                    this.canvas.height = window.innerHeight;
+                },
+
+                // ---------- PARTICLE GLITTER (di chuyển theo chuột, lấp lánh) ----------
+                initParticles(count) {
+                    for (let i = 0; i < count; i++) {
+                        this.particles.push({
+                            x: Math.random() * this.canvas.width,
+                            y: Math.random() * this.canvas.height,
+                            size: Math.random() * 2.5 + 1,
+                            speedX: Math.random() * 0.6 - 0.3,
+                            speedY: Math.random() * 0.6 - 0.3,
+                            color: `rgba(255, ${Math.floor(180 + Math.random() * 75)}, ${Math.floor(100 + Math.random() * 50)}, ${Math.random() * 0.4 + 0.2})`,
+                        });
+                    }
+                },
+
+                addGlitterParticles(e) {
+                    const x = e.clientX, y = e.clientY;
+                    for (let i = 0; i < 5; i++) {
+                        this.particles.push({
+                            x: x + (Math.random() - 0.5) * 70,
+                            y: y + (Math.random() - 0.5) * 70,
+                            size: Math.random() * 3.5 + 1,
+                            speedX: Math.random() * 1.8 - 0.9,
+                            speedY: Math.random() * 1.8 - 0.9,
+                            color: `rgba(255, ${200 + Math.random()*55}, ${50 + Math.random()*50}, 0.7)`,
+                        });
+                    }
+                    // Giới hạn số lượng hạt
+                    if (this.particles.length > 280) this.particles.splice(0, 60);
+                },
+
+                animateParticles() {
+                    if (!this.ctx) return;
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const p = this.particles[i];
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        this.ctx.fillStyle = p.color;
+                        this.ctx.fill();
+                        
+                        p.x += p.speedX;
+                        p.y += p.speedY;
+                        
+                        // Giảm kích thước dần, xóa khi quá nhỏ
+                        p.size *= 0.996;
+                        p.color = p.color.replace(/[\d\.]+\)$/g, (match) => {
+                            let alpha = parseFloat(match) * 0.99;
+                            return alpha + ')';
+                        });
+
+                        if (p.size < 0.15 || p.y > this.canvas.height + 30 || p.x < -30 || p.x > this.canvas.width + 30) {
+                            this.particles.splice(i, 1);
+                        }
+                    }
+                    requestAnimationFrame(() => this.animateParticles());
+                },
+
+                // ---------- PARALLAX EFFECT (mouse move) ----------
+                initParallax() {
+                    const layer1 = document.getElementById('layer1');
+                    const layer2 = document.getElementById('layer2');
+                    const layer3 = document.getElementById('layer3');
+                    window.addEventListener('mousemove', (e) => {
+                        const x = e.clientX / window.innerWidth;
+                        const y = e.clientY / window.innerHeight;
+                        if (layer1) layer1.style.transform = `translate(${x * 15}px, ${y * 15}px)`;
+                        if (layer2) layer2.style.transform = `translate(${x * -25}px, ${y * -20}px)`;
+                        if (layer3) layer3.style.transform = `translate(${x * 35}px, ${y * 25}px)`;
+                    });
+                    
+                }
+            };
+
+            
+            window.addEventListener('load', () => TetDigitalApp.init());
+        })();
+    </script>
+
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</body>
+</html>
